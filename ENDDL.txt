@@ -1,0 +1,617 @@
+1 Exp 1: Level 1:  Basic Neural Network Implementation—Implement a simple feedforward neural network using TensorFlow/PyTorch.  
+
+
+
+
+
+import tensorflow as tf
+from tensorflow.keras import layers, models
+
+# 1. Load data
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+# 2. Build model
+model = models.Sequential([
+    layers.Input(shape=(28, 28)),
+    layers.Flatten(),
+    layers.Dense(128, activation="relu"),
+    layers.Dense(10, activation="softmax")
+])
+
+# 3. Compile
+model.compile(optimizer="adam",
+              loss="sparse_categorical_crossentropy",
+              metrics=["accuracy"])
+
+# 4. Train
+model.fit(x_train, y_train, epochs=5)
+
+# 5. Test
+loss, acc = model.evaluate(x_test, y_test)
+print("Test Accuracy:", acc)
+
+
+
+
+
+
+2 Exp 2: Level 1:  Activation Function Comparison – Visualize and compare the effects of ReLU, Sigmoid, and Tanh. 
+
+
+
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Input values
+x = np.linspace(-10, 10, 100)
+
+# 2. Activation functions
+relu = np.maximum(0, x)
+sigmoid = 1 / (1 + np.exp(-x))
+tanh = np.tanh(x)
+
+# 3. Plot all three
+plt.figure(figsize=(12, 3))
+plt.subplot(1, 3, 1); plt.plot(x, relu);    plt.title("ReLU");    plt.grid()
+plt.subplot(1, 3, 2); plt.plot(x, sigmoid); plt.title("Sigmoid"); plt.grid()
+plt.subplot(1, 3, 3); plt.plot(x, tanh);    plt.title("Tanh");    plt.grid()
+plt.show()
+
+
+
+
+
+
+
+3 Exp 3: Level 2:  Training a Multi-Layer Perceptron (MLP)—Train an MLP on the MNIST dataset for digit classification.  
+
+
+
+
+
+
+import tensorflow as tf
+from tensorflow.keras import layers, models
+
+# 1. Load data
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+# 2. Build MLP
+model = models.Sequential([
+    layers.Input(shape=(28, 28)),
+    layers.Flatten(),
+    layers.Dense(256, activation="relu"),
+    layers.Dropout(0.2),
+    layers.Dense(128, activation="relu"),
+    layers.Dropout(0.2),
+    layers.Dense(10, activation="softmax")
+])
+
+# 3. Compile
+model.compile(optimizer="adam",
+              loss="sparse_categorical_crossentropy",
+              metrics=["accuracy"])
+
+# 4. Train
+model.fit(x_train, y_train, epochs=10)
+
+# 5. Test
+loss, acc = model.evaluate(x_test, y_test)
+print("Test Accuracy:", acc)
+
+# 6. Predict first 5 digits
+pred = model.predict(x_test[:5]).argmax(axis=1)
+print("Predicted:", pred)
+print("Actual:   ", y_test[:5])
+
+
+
+
+
+
+4 Exp 4: Level 2:   Loss Function Exploration – Implement and compare Mean Squared Error (MSE) and Cross-Entropy loss. 
+
+
+
+
+
+
+import tensorflow as tf
+from tensorflow.keras import layers, models
+import matplotlib.pyplot as plt
+
+# 1. Load data
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+# One-hot labels (needed for both losses)
+y_train = tf.keras.utils.to_categorical(y_train, 10)
+y_test = tf.keras.utils.to_categorical(y_test, 10)
+
+losses = ["categorical_crossentropy", "mean_squared_error"]
+
+# 2. Train the same model with each loss
+for loss_name in losses:
+    model = models.Sequential([
+        layers.Input(shape=(28, 28)),
+        layers.Flatten(),
+        layers.Dense(128, activation="relu"),
+        layers.Dense(10, activation="softmax")
+    ])
+    model.compile(optimizer="adam", loss=loss_name, metrics=["accuracy"])
+    history = model.fit(x_train, y_train, epochs=5, verbose=0)
+
+    loss, acc = model.evaluate(x_test, y_test, verbose=0)
+    print(loss_name, "Test Accuracy:", round(acc, 4))
+
+    plt.plot(history.history["accuracy"], label=loss_name)
+
+# 3. Show graph
+plt.title("Cross-Entropy vs MSE")
+plt.xlabel("Epoch")
+plt.ylabel("Training Accuracy")
+plt.legend()
+plt.show()
+
+
+
+
+
+
+5 Exp 5: Level 2:   Gradient Descent Optimization – Implement different optimizers (SGD, Adam, and RMSprop) and analyze their effects. Convolutional Neural Networks (CNNs) Programs 
+
+
+
+
+
+import tensorflow as tf
+from tensorflow.keras import layers, models
+import matplotlib.pyplot as plt
+
+# 1. Load data
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+names = ["sgd", "adam", "rmsprop"]
+
+# 2. Train the same model with each optimizer
+for name in names:
+    model = models.Sequential([
+        layers.Input(shape=(28, 28)),
+        layers.Flatten(),
+        layers.Dense(128, activation="relu"),
+        layers.Dense(10, activation="softmax")
+    ])
+    model.compile(optimizer=name,
+                  loss="sparse_categorical_crossentropy",
+                  metrics=["accuracy"])
+    history = model.fit(x_train, y_train, epochs=5, verbose=0)
+
+    loss, acc = model.evaluate(x_test, y_test, verbose=0)
+    print(name, "Test Accuracy:", round(acc, 4))
+
+    plt.plot(history.history["accuracy"], label=name)
+
+# 3. Show graph
+plt.title("Optimizer Comparison")
+plt.xlabel("Epoch")
+plt.ylabel("Training Accuracy")
+plt.legend()
+plt.show()
+
+
+
+
+
+
+6 Exp 6: Level 2:  Building a CNN from Scratch – Implement and train a CNN for image classification using the CIFAR-10 dataset.  
+
+
+
+
+
+
+import tensorflow as tf
+from tensorflow.keras import layers, models
+
+# 1. Load data
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.cifar10.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+# 2. Build CNN
+model = models.Sequential([
+    layers.Input(shape=(32, 32, 3)),
+    layers.Conv2D(32, (3, 3), activation="relu"),
+    layers.MaxPooling2D((2, 2)),
+    layers.Conv2D(64, (3, 3), activation="relu"),
+    layers.MaxPooling2D((2, 2)),
+    layers.Flatten(),
+    layers.Dense(64, activation="relu"),
+    layers.Dense(10, activation="softmax")
+])
+
+# 3. Compile
+model.compile(optimizer="adam",
+              loss="sparse_categorical_crossentropy",
+              metrics=["accuracy"])
+
+# 4. Train
+model.fit(x_train, y_train, epochs=10)
+
+# 5. Test
+loss, acc = model.evaluate(x_test, y_test)
+print("Test Accuracy:", acc)
+
+
+
+
+
+7 Exp 7: Level 2:  Transfer Learning with Pre-trained Models – Fine-tune a ResNet or VGG model for custom image classification.  
+
+
+
+
+
+
+import tensorflow as tf
+from tensorflow.keras import layers, models
+from tensorflow.keras.applications import ResNet50
+from tensorflow.keras.applications.resnet50 import preprocess_input
+
+# 1. Load data (small part, to run fast)
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.cifar10.load_data()
+x_train, y_train = x_train[:5000], y_train[:5000]
+x_test, y_test = x_test[:1000], y_test[:1000]
+
+# 2. Resize and preprocess
+x_train = preprocess_input(tf.image.resize(x_train, (96, 96)))
+x_test = preprocess_input(tf.image.resize(x_test, (96, 96)))
+
+# 3. Load pre-trained ResNet50 and freeze it
+base = ResNet50(weights="imagenet", include_top=False, input_shape=(96, 96, 3))
+base.trainable = False
+
+# 4. Add our own output layers
+model = models.Sequential([
+    base,
+    layers.GlobalAveragePooling2D(),
+    layers.Dense(10, activation="softmax")
+])
+
+# 5. Train the new layer
+model.compile(optimizer="adam",
+              loss="sparse_categorical_crossentropy",
+              metrics=["accuracy"])
+model.fit(x_train, y_train, epochs=5)
+
+# 6. Fine-tune: unfreeze only the last 20 layers
+base.trainable = True
+for layer in base.layers[:-20]:
+    layer.trainable = False
+
+model.compile(optimizer=tf.keras.optimizers.Adam(0.00001),
+              loss="sparse_categorical_crossentropy",
+              metrics=["accuracy"])
+model.fit(x_train, y_train, epochs=3)
+
+# 7. Test
+loss, acc = model.evaluate(x_test, y_test)
+print("Test Accuracy:", acc)
+
+
+
+
+
+
+
+8 Exp 8: Level 2:  Object Detection using YOLO—Use YOLOv5 for real-time object detection in images.  
+
+
+
+
+
+
+!pip install ultralytics
+
+from ultralytics import YOLO
+import matplotlib.pyplot as plt
+
+# 1. Load pre-trained model
+model = YOLO("yolov8n.pt")
+
+# 2. Detect objects in an image
+results = model("https://ultralytics.com/images/bus.jpg")
+
+# 3. Show image with boxes
+img = results[0].plot()
+plt.imshow(img[:, :, ::-1])     # BGR to RGB
+plt.axis("off")
+plt.show()
+
+# 4. Print detected objects
+for box in results[0].boxes:
+    name = model.names[int(box.cls[0])]
+    conf = float(box.conf[0])
+    print(name, round(conf, 2))
+
+
+
+
+
+
+9 Exp 9: Level 2:  Image Segmentation using U-Net – Implement semantic segmentation for medical images.     
+
+
+
+
+
+import tensorflow as tf
+import tensorflow_datasets as tfds
+from tensorflow.keras import layers, models
+import matplotlib.pyplot as plt
+
+# 1. Load 1000 pet images
+data = tfds.load("oxford_iiit_pet", split="train[:1000]")
+
+def prepare(d):
+    img = tf.image.resize(d["image"], (128, 128)) / 255.0
+    mask = tf.image.resize(d["segmentation_mask"], (128, 128), method="nearest") - 1
+    return img, mask
+
+data = data.map(prepare).batch(32)
+
+# 2. Build a small U-Net
+inputs = layers.Input(shape=(128, 128, 3))
+
+# Encoder (going down)
+c1 = layers.Conv2D(32, 3, activation="relu", padding="same")(inputs)
+p1 = layers.MaxPooling2D()(c1)
+c2 = layers.Conv2D(64, 3, activation="relu", padding="same")(p1)
+p2 = layers.MaxPooling2D()(c2)
+
+# Bottom
+b = layers.Conv2D(128, 3, activation="relu", padding="same")(p2)
+
+# Decoder (going up)
+u2 = layers.UpSampling2D()(b)
+u2 = layers.concatenate([u2, c2])
+c3 = layers.Conv2D(64, 3, activation="relu", padding="same")(u2)
+u1 = layers.UpSampling2D()(c3)
+u1 = layers.concatenate([u1, c1])
+c4 = layers.Conv2D(32, 3, activation="relu", padding="same")(u1)
+
+outputs = layers.Conv2D(3, 1, activation="softmax")(c4)
+model = models.Model(inputs, outputs)
+
+# 3. Compile and train
+model.compile(optimizer="adam",
+              loss="sparse_categorical_crossentropy",
+              metrics=["accuracy"])
+model.fit(data, epochs=10)
+
+# 4. Show result
+for img, mask in data.take(1):
+    pred = tf.argmax(model.predict(img), axis=-1)
+
+    plt.subplot(1, 3, 1); plt.imshow(img[0]);  plt.title("Input")
+    plt.subplot(1, 3, 2); plt.imshow(mask[0]); plt.title("True Mask")
+    plt.subplot(1, 3, 3); plt.imshow(pred[0]); plt.title("Predicted")
+    plt.show()
+
+
+
+
+
+
+10 Exp 10: Level 2:  Data Augmentation for CNNs – Apply rotation, flipping, and zooming to improve dataset variability. 
+
+
+
+
+
+
+import tensorflow as tf
+from tensorflow.keras import layers, models
+import matplotlib.pyplot as plt
+
+# 1. Load data
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.cifar10.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+# 2. Augmentation: rotate, flip, zoom
+augment = models.Sequential([
+    layers.RandomRotation(0.1),
+    layers.RandomFlip("horizontal"),
+    layers.RandomZoom(0.1)
+])
+
+# 3. Show 5 augmented versions of one image
+for i in range(5):
+    new_img = augment(x_train[:1], training=True)
+    plt.subplot(1, 5, i + 1)
+    plt.imshow(new_img[0])
+    plt.axis("off")
+plt.show()
+
+# 4. Build CNN with augmentation
+model = models.Sequential([
+    layers.Input(shape=(32, 32, 3)),
+    augment,
+    layers.Conv2D(32, (3, 3), activation="relu"),
+    layers.MaxPooling2D((2, 2)),
+    layers.Conv2D(64, (3, 3), activation="relu"),
+    layers.MaxPooling2D((2, 2)),
+    layers.Flatten(),
+    layers.Dense(64, activation="relu"),
+    layers.Dense(10, activation="softmax")
+])
+
+# 5. Compile, train, test
+model.compile(optimizer="adam",
+              loss="sparse_categorical_crossentropy",
+              metrics=["accuracy"])
+model.fit(x_train, y_train, epochs=10)
+
+loss, acc = model.evaluate(x_test, y_test)
+print("Test Accuracy:", acc)
+
+
+
+
+
+
+
+11 Exp 11: Level 2:  Implementing a Simple RNN – Build an RNN for predicting time series data. 
+
+
+
+
+
+import numpy as np
+from tensorflow.keras import layers, models
+import matplotlib.pyplot as plt
+
+# 1. Create data (sine wave)
+data = np.sin(np.arange(0, 100, 0.1))
+
+# 2. Make input (20 values) and output (next value)
+X, y = [], []
+for i in range(len(data) - 20):
+    X.append(data[i:i+20])
+    y.append(data[i+20])
+X = np.array(X).reshape(-1, 20, 1)
+y = np.array(y)
+
+# 3. Split: 80% train, 20% test
+X_train, X_test = X[:784], X[784:]
+y_train, y_test = y[:784], y[784:]
+
+# 4. Build RNN
+model = models.Sequential([
+    layers.Input(shape=(20, 1)),
+    layers.SimpleRNN(32),
+    layers.Dense(1)
+])
+
+# 5. Compile and train
+model.compile(optimizer="adam", loss="mse")
+model.fit(X_train, y_train, epochs=20)
+
+# 6. Test and plot
+print("Test Loss:", model.evaluate(X_test, y_test))
+pred = model.predict(X_test)
+
+plt.plot(y_test, label="Actual")
+plt.plot(pred, label="Predicted")
+plt.legend()
+plt.show()
+
+
+
+
+
+
+
+12 Exp 12: Level 2:  Sentiment Analysis using LSTM – Train an LSTM network to classify movie reviews as positive or negative.  
+
+
+
+
+
+
+import tensorflow as tf
+from tensorflow.keras import layers, models
+
+# 1. Load data (top 10,000 words)
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.imdb.load_data(num_words=10000)
+
+# 2. Make all reviews the same length (200 words)
+x_train = tf.keras.utils.pad_sequences(x_train, maxlen=200)
+x_test = tf.keras.utils.pad_sequences(x_test, maxlen=200)
+
+# 3. Build LSTM model
+model = models.Sequential([
+    layers.Input(shape=(200,)),
+    layers.Embedding(10000, 128),
+    layers.LSTM(64),
+    layers.Dense(1, activation="sigmoid")
+])
+
+# 4. Compile and train
+model.compile(optimizer="adam",
+              loss="binary_crossentropy",
+              metrics=["accuracy"])
+model.fit(x_train, y_train, epochs=3, batch_size=128)
+
+# 5. Test
+loss, acc = model.evaluate(x_test, y_test)
+print("Test Accuracy:", acc)
+
+# 6. Predict one review
+p = model.predict(x_test[:1])[0][0]
+print("Positive" if p > 0.5 else "Negative")
+print("Actual:", "Positive" if y_test[0] == 1 else "Negative")
+
+
+
+
+
+
+13 Exp 13: Level 2:  Text Generation using LSTMs – Train an LSTM model to generate text based on input sequences. 
+
+
+
+
+import tensorflow as tf
+from tensorflow.keras import layers, models
+import numpy as np
+
+# 1. Download text (first 1 lakh characters)
+path = tf.keras.utils.get_file("shakespeare.txt",
+    "https://storage.googleapis.com/download.tensorflow.org/data/shakespeare.txt")
+text = open(path).read()[:100000]
+
+# 2. Convert characters to numbers
+chars = sorted(set(text))
+char_to_num = {c: i for i, c in enumerate(chars)}
+nums = [char_to_num[c] for c in text]
+
+# 3. Make input (40 chars) and output (next char)
+X, y = [], []
+for i in range(0, len(nums) - 40, 3):
+    X.append(nums[i:i+40])
+    y.append(nums[i+40])
+X, y = np.array(X), np.array(y)
+
+# 4. Build model
+model = models.Sequential([
+    layers.Input(shape=(40,)),
+    layers.Embedding(len(chars), 64),
+    layers.LSTM(128),
+    layers.Dense(len(chars), activation="softmax")
+])
+
+# 5. Compile and train
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy")
+model.fit(X, y, epochs=20, batch_size=128)
+
+# 6. Generate text
+seq = nums[:40]
+result = text[:40]
+
+for i in range(200):
+    p = model.predict(np.array([seq]), verbose=0)[0].astype("float64")
+    p = p / p.sum()
+    next_num = np.random.choice(len(chars), p=p)
+    result += chars[next_num]
+    seq = seq[1:] + [next_num]
+
+print(result)
+
+
+
+
