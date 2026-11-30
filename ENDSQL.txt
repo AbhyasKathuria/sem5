@@ -1,0 +1,497 @@
+CSA2519 - DATABASE ADMINISTRATION LAB - QUESTIONS AND ANSWERS
+
+[MySQL] = type at mysql>     [CMD] = Windows Command Prompt
+Run each question from top to bottom.
+
+============================================================
+Q1. Install MySQL and verify it.
+============================================================
+ANSWER:
+
+Install MySQL Installer > Developer Default > port 3306 > set root password.
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- main code
+SELECT VERSION();
+SHOW DATABASES;
+
+============================================================
+Q2. Create a database and manage a tablespace.
+============================================================
+ANSWER:
+
+[MySQL]
+CREATE TABLESPACE ts1 ADD DATAFILE 'ts1.ibd' ENGINE=InnoDB;
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT) TABLESPACE ts1;
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- remove (table first, then tablespace)
+DROP DATABASE lab;
+DROP TABLESPACE ts1;
+
+============================================================
+Q3. Create and manage database users and roles.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- main code
+CREATE USER 'ravi'@'localhost' IDENTIFIED BY 'Ravi@12345';
+CREATE ROLE 'faculty';
+GRANT SELECT, INSERT ON lab.student TO 'faculty';
+GRANT 'faculty' TO 'ravi'@'localhost';
+SET DEFAULT ROLE 'faculty' TO 'ravi'@'localhost';
+SHOW GRANTS FOR 'ravi'@'localhost';
+REVOKE 'faculty' FROM 'ravi'@'localhost';
+DROP USER 'ravi'@'localhost';
+DROP ROLE 'faculty';
+
+============================================================
+Q4. Implement privileges using GRANT and REVOKE.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- main code
+CREATE USER 'ravi'@'localhost' IDENTIFIED BY 'Ravi@12345';
+GRANT SELECT, UPDATE ON lab.student TO 'ravi'@'localhost';
+SHOW GRANTS FOR 'ravi'@'localhost';
+REVOKE UPDATE ON lab.student FROM 'ravi'@'localhost';
+SHOW GRANTS FOR 'ravi'@'localhost';
+DROP USER 'ravi'@'localhost';
+
+============================================================
+Q5. Security hardening: password policy, configuration and audit check.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- main code
+-- skip the next line if it says already installed
+INSTALL COMPONENT 'file://component_validate_password';
+SET GLOBAL validate_password.policy = 'STRONG';
+SET GLOBAL validate_password.length = 8;
+SHOW VARIABLES LIKE 'validate_password%';
+SHOW VARIABLES LIKE 'port';
+SHOW VARIABLES LIKE 'bind_address';
+SELECT User, Host FROM mysql.user;
+SHOW VARIABLES LIKE 'general_log';
+SHOW VARIABLES LIKE 'log_error';
+
+============================================================
+Q6. Implement password and SSL authentication.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- main code
+CREATE USER 'ravi'@'localhost' IDENTIFIED BY 'Ravi@12345';
+CREATE USER 'sslravi'@'localhost' IDENTIFIED BY 'Ssl@12345' REQUIRE SSL;
+GRANT ALL PRIVILEGES ON lab.* TO 'ravi'@'localhost';
+GRANT ALL PRIVILEGES ON lab.* TO 'sslravi'@'localhost';
+SHOW VARIABLES LIKE '%ssl%';
+SHOW STATUS LIKE 'Ssl_cipher';
+SELECT User, Host, ssl_type FROM mysql.user;
+DROP USER 'ravi'@'localhost';
+DROP USER 'sslravi'@'localhost';
+
+============================================================
+Q7. Set up database auditing and logging.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- main code
+SET GLOBAL general_log = 'ON';
+SET GLOBAL slow_query_log = 'ON';
+SET GLOBAL long_query_time = 2;
+UPDATE student SET marks = 90 WHERE id = 1;
+SHOW VARIABLES LIKE 'general_log%';
+SHOW VARIABLES LIKE 'slow_query_log%';
+SHOW VARIABLES LIKE 'log_error';
+SHOW VARIABLES LIKE 'log_bin';
+-- open the general_log_file path to see your queries
+
+============================================================
+Q8. Take a backup using mysqldump.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+[CMD]
+mkdir C:\MySQLBackups
+cd "C:\Program Files\MySQL\MySQL Server 8.0\bin"
+mysqldump -u root -p lab > C:\MySQLBackups\lab.sql
+mysqldump -u root -p lab student > C:\MySQLBackups\student.sql
+mysqldump -u root -p --all-databases > C:\MySQLBackups\all.sql
+dir C:\MySQLBackups
+
+PostgreSQL:  pg_dump -U postgres -f C:\lab.sql lab
+Oracle RMAN: rman target /   then   BACKUP DATABASE;   LIST BACKUP;
+
+============================================================
+Q9. Restore a backup and perform crash recovery.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+[CMD]
+cd "C:\Program Files\MySQL\MySQL Server 8.0\bin"
+mysqldump -u root -p lab > C:\MySQLBackups\lab.sql
+mysql -u root -p -e "DROP DATABASE IF EXISTS restoredb; CREATE DATABASE restoredb"
+mysql -u root -p restoredb < C:\MySQLBackups\lab.sql
+
+[MySQL]
+USE restoredb;
+SELECT * FROM student;
+START TRANSACTION;
+INSERT INTO student VALUES (3,'Sita',90);
+COMMIT;
+START TRANSACTION;
+INSERT INTO student VALUES (4,'John',70);
+ROLLBACK;
+SELECT * FROM student;
+
+Result: row 3 stays, row 4 is gone.
+
+============================================================
+Q10. Configure master-slave replication.
+============================================================
+ANSWER:
+
+On MASTER my.ini:  server-id=1   and   log-bin=mysql-bin
+On SLAVE  my.ini:  server-id=2
+Restart both servers.
+
+[MASTER]
+CREATE USER 'repl'@'%' IDENTIFIED BY 'Repl@12345';
+GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';
+SHOW MASTER STATUS;
+
+[SLAVE]  (use master's IP, File and Position)
+CHANGE REPLICATION SOURCE TO
+ SOURCE_HOST='192.168.1.10',
+ SOURCE_USER='repl',
+ SOURCE_PASSWORD='Repl@12345',
+ SOURCE_LOG_FILE='mysql-bin.000001',
+ SOURCE_LOG_POS=157,
+ GET_SOURCE_PUBLIC_KEY=1;
+START REPLICA;
+SHOW REPLICA STATUS\G
+
+[MASTER]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+[SLAVE]
+SELECT * FROM lab.student;
+
+============================================================
+Q11. Perform full, incremental and differential backup.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+[CMD]
+mkdir C:\MySQLBackups
+cd "C:\Program Files\MySQL\MySQL Server 8.0\bin"
+mysqldump -u root -p --databases lab > C:\MySQLBackups\full.sql
+
+[MySQL]
+INSERT INTO lab.student VALUES (3,'Sita',90);
+
+[CMD]
+mysqldump -u root -p --no-create-info --replace --where="id=3" lab student > C:\MySQLBackups\inc.sql
+
+[MySQL]
+INSERT INTO lab.student VALUES (4,'John',70);
+
+[CMD]
+mysqldump -u root -p --no-create-info --replace --where="id>2" lab student > C:\MySQLBackups\diff.sql
+
+-- restore: full first, then differential
+mysql -u root -p < C:\MySQLBackups\full.sql
+mysql -u root -p lab < C:\MySQLBackups\diff.sql
+
+[MySQL]
+SELECT * FROM lab.student;
+
+Result: 4 rows.
+
+============================================================
+Q12. Automate backups using cron (Linux).
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+[Linux] file ~/.my.cnf
+[client]
+user=root
+password=YourPassword
+
+[Linux terminal]
+chmod 600 ~/.my.cnf
+mkdir -p ~/backups
+crontab -e
+
+# add this line (runs daily at 2 AM)
+0 2 * * * mysqldump --defaults-extra-file=$HOME/.my.cnf lab > $HOME/backups/lab_$(date +\%F).sql
+
+crontab -l
+
+============================================================
+Q13. Monitor database health.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- main code
+SHOW GLOBAL STATUS LIKE 'Uptime';
+SHOW GLOBAL STATUS LIKE 'Threads_connected';
+SHOW VARIABLES LIKE 'max_connections';
+SHOW GLOBAL STATUS LIKE 'Innodb_buffer_pool_read%';
+SHOW TABLE STATUS FROM lab;
+SHOW VARIABLES LIKE 'slow_query_log';
+SHOW VARIABLES LIKE 'log_error';
+SHOW ENGINE INNODB STATUS;
+
+============================================================
+Q14. Optimize a query using EXPLAIN and indexing.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- main code
+EXPLAIN SELECT * FROM student WHERE name = 'Anu';
+CREATE INDEX idx_name ON student(name);
+EXPLAIN SELECT * FROM student WHERE name = 'Anu';
+SHOW INDEX FROM student;
+DROP INDEX idx_name ON student;
+
+============================================================
+Q15. Analyze and tune performance using execution plans.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- main code
+EXPLAIN SELECT * FROM student WHERE name='Anu' AND marks=85;
+CREATE INDEX idx_name_marks ON student(name, marks);
+EXPLAIN SELECT * FROM student WHERE name='Anu' AND marks=85;
+EXPLAIN ANALYZE SELECT * FROM student WHERE name='Anu' AND marks=85;
+ANALYZE TABLE student;
+
+============================================================
+Q16. Automate maintenance (index rebuild + backup).
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+-- main code
+CREATE INDEX idx_name ON student(name);
+OPTIMIZE TABLE student;
+
+[CMD]
+cd "C:\Program Files\MySQL\MySQL Server 8.0\bin"
+mysql_config_editor set --login-path=maint --user=root --password
+mkdir C:\MySQLBackups
+
+Save this in Notepad as C:\MySQLBackups\maint.bat
+
+[BAT FILE]
+@echo off
+cd /d "C:\Program Files\MySQL\MySQL Server 8.0\bin"
+mysql --login-path=maint -e "OPTIMIZE TABLE lab.student"
+mysqldump --login-path=maint lab --result-file=C:\MySQLBackups\maint.sql
+
+Schedule: Task Scheduler > Create Basic Task > Daily >
+Start a program > select maint.bat > Finish > right click > Run
+
+============================================================
+Q17. Monitor system resources using Linux tools.
+============================================================
+ANSWER:
+
+No database or table needed.
+
+[Linux terminal]
+sudo apt update
+sudo apt install sysstat procps -y
+iostat
+vmstat 2 5
+top            (press q to quit)
+free -h
+df -h
+
+============================================================
+Q18. Set up a basic cluster and test failover (simulation).
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS primary_db;
+DROP DATABASE IF EXISTS replica_db;
+CREATE DATABASE primary_db;
+CREATE DATABASE replica_db;
+CREATE TABLE primary_db.student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+CREATE TABLE replica_db.student LIKE primary_db.student;
+INSERT INTO primary_db.student VALUES (1,'Anu',85), (2,'Ravi',78);
+
+-- synchronize
+INSERT IGNORE INTO replica_db.student SELECT * FROM primary_db.student;
+
+-- failover: primary is 'down', write to replica
+INSERT INTO replica_db.student VALUES (3,'Sita',90);
+
+SELECT * FROM primary_db.student;
+SELECT * FROM replica_db.student;
+
+Result: primary 2 rows, replica 3 rows.
+
+============================================================
+Q19. Implement database partitioning.
+============================================================
+ANSWER:
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE orders (id INT, odate DATE)
+PARTITION BY RANGE (YEAR(odate)) (
+ PARTITION p2025 VALUES LESS THAN (2026),
+ PARTITION p2026 VALUES LESS THAN (2027),
+ PARTITION pmax VALUES LESS THAN MAXVALUE
+);
+INSERT INTO orders VALUES (1,'2025-02-10'), (2,'2026-04-12');
+SELECT * FROM orders PARTITION (p2026);
+EXPLAIN SELECT * FROM orders WHERE odate BETWEEN '2026-01-01' AND '2026-12-31';
+
+============================================================
+Q20. Scale a cloud database (AWS RDS).
+============================================================
+ANSWER:
+
+1. AWS > RDS > Create database > MySQL > Free tier
+2. Set name, username admin, password > Create
+3. Security group: allow port 3306 from your IP
+4. Connect from CMD:  mysql -h ENDPOINT -u admin -p
+
+[MySQL]
+DROP DATABASE IF EXISTS lab;
+CREATE DATABASE lab;
+USE lab;
+CREATE TABLE student (id INT PRIMARY KEY, name VARCHAR(20), marks INT);
+INSERT INTO student VALUES (1,'Anu',85), (2,'Ravi',78);
+SELECT * FROM student;
+
+Scale up : Modify > bigger instance class or storage
+Scale out: Actions > Create read replica
+Monitor  : Monitoring tab (CPU, connections, storage)
+Finally  : Delete the instance to avoid charges
