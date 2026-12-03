@@ -1,0 +1,373 @@
+=====================================================
+IoT (CSA2212) - LAB CODES CHEATSHEET (Programs 1-17)
+Arduino: 1-13 | Raspberry Pi: 14-17
+=====================================================
+
+
+-----------------------------------------------------
+1. BLINK LED (pin 13)
+Wiring: Pin 13 -> resistor -> LED anode, cathode -> GND
+-----------------------------------------------------
+void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+void loop() {
+  digitalWrite(13, HIGH);
+  Serial.println("Led is On");
+  delay(1000);
+  digitalWrite(13, LOW);
+  Serial.println("Led is Off");
+  delay(1000);
+}
+
+
+-----------------------------------------------------
+2. BLINK ALTERNATE LEDs
+Wiring: Pin 13 -> LED1, Pin 12 -> LED2 (resistor each, to GND)
+-----------------------------------------------------
+void setup() {
+  pinMode(13, OUTPUT);
+  pinMode(12, OUTPUT);      // don't forget this line
+}
+void loop() {
+  digitalWrite(13, HIGH);
+  digitalWrite(12, LOW);
+  delay(1000);
+  digitalWrite(13, LOW);
+  digitalWrite(12, HIGH);
+  delay(1000);
+}
+
+
+-----------------------------------------------------
+3. BLINK ODD & EVEN LEDs
+Wiring: 8 LEDs on pins 2-9 (resistor each, to GND)
+-----------------------------------------------------
+void setup() {
+  for (int i = 2; i <= 9; i++) pinMode(i, OUTPUT);
+}
+void loop() {
+  for (int i = 2; i <= 8; i += 2) digitalWrite(i, HIGH);   // even on
+  delay(1000);
+  for (int i = 2; i <= 8; i += 2) digitalWrite(i, LOW);    // even off
+  for (int i = 3; i <= 9; i += 2) digitalWrite(i, HIGH);   // odd on
+  delay(1000);
+  for (int i = 3; i <= 9; i += 2) digitalWrite(i, LOW);    // odd off
+}
+
+
+-----------------------------------------------------
+4. SCROLLING / RUNNING LEDs
+Wiring: Same as program 3
+-----------------------------------------------------
+void setup() {
+  for (int i = 2; i <= 9; i++) pinMode(i, OUTPUT);
+}
+void loop() {
+  for (int i = 2; i <= 9; i++) {
+    digitalWrite(i, HIGH);
+    delay(200);
+    digitalWrite(i, LOW);
+  }
+}
+
+
+-----------------------------------------------------
+5. TWO LEDs WITH TWO PUSH BUTTONS
+Wiring: Button1: 5V -> pin 4 (+10k to GND)
+        Button2: 5V -> pin 5 (+10k to GND)
+        LED1 pin 13, LED2 pin 12 (1k to GND)
+-----------------------------------------------------
+void setup() {
+  pinMode(13, OUTPUT);
+  pinMode(12, OUTPUT);
+  pinMode(4, INPUT);
+  pinMode(5, INPUT);
+}
+void loop() {
+  digitalWrite(13, digitalRead(4));   // LED1 follows button 1
+  digitalWrite(12, digitalRead(5));   // LED2 follows button 2
+}
+
+
+-----------------------------------------------------
+6. TRAFFIC LIGHT WITH PEDESTRIAN BUTTON
+Wiring: Car R/Y/G = 12/11/10 | Ped R/G = 9/8 | Button = 2 (pull-down)
+-----------------------------------------------------
+void setup() {
+  for (int i = 8; i <= 12; i++) pinMode(i, OUTPUT);
+  pinMode(2, INPUT);
+  digitalWrite(10, HIGH);   // car green
+  digitalWrite(9, HIGH);    // ped red
+}
+void loop() {
+  if (digitalRead(2) == HIGH) {
+    digitalWrite(10, LOW);  digitalWrite(11, HIGH);   // car yellow
+    delay(2000);
+    digitalWrite(11, LOW);  digitalWrite(12, HIGH);   // car red
+    delay(1000);
+    digitalWrite(9, LOW);   digitalWrite(8, HIGH);    // ped green
+    delay(5000);
+    for (int x = 0; x < 10; x++) {                    // ped green blinks
+      digitalWrite(8, HIGH); delay(250);
+      digitalWrite(8, LOW);  delay(250);
+    }
+    digitalWrite(9, HIGH);                            // ped red
+    digitalWrite(12, LOW);  digitalWrite(10, HIGH);   // car green
+  }
+}
+
+
+-----------------------------------------------------
+7. LED BRIGHTNESS WITH POTENTIOMETER
+Wiring: Pot 5V / A0 / GND | LED (220 ohm) -> pin 9 (PWM)
+-----------------------------------------------------
+void setup() {
+  Serial.begin(9600);
+}
+void loop() {
+  int val = analogRead(A0);             // 0-1023
+  int bright = map(val, 0, 1023, 0, 255);
+  analogWrite(9, bright);
+  Serial.println(val);
+}
+
+
+-----------------------------------------------------
+8. LED FADING (NO POTENTIOMETER)
+Wiring: Pin 9 -> resistor -> LED anode, cathode -> GND
+-----------------------------------------------------
+void setup() {
+}
+void loop() {
+  for (int i = 0; i <= 255; i++) {      // fade in
+    analogWrite(9, i);
+    delay(10);
+  }
+  for (int i = 255; i >= 0; i--) {      // fade out
+    analogWrite(9, i);
+    delay(10);
+  }
+}
+
+
+-----------------------------------------------------
+9. SERVO WITH POTENTIOMETER
+Wiring: Pot 5V / A0 / GND | Servo signal D9, VCC 5V, GND GND
+-----------------------------------------------------
+#include <Servo.h>
+Servo myservo;
+
+void setup() {
+  myservo.attach(9);
+}
+void loop() {
+  int val = analogRead(A0);
+  myservo.write(map(val, 0, 1023, 0, 180));
+  delay(100);
+}
+
+
+-----------------------------------------------------
+10. SERVO SWEEP (NO POTENTIOMETER)
+Wiring: Servo signal D9, VCC 5V, GND GND
+-----------------------------------------------------
+#include <Servo.h>
+Servo myservo;
+
+void setup() {
+  myservo.attach(9);
+}
+void loop() {
+  for (int pos = 0; pos <= 180; pos++) {
+    myservo.write(pos);
+    delay(5);
+  }
+  for (int pos = 180; pos >= 0; pos--) {
+    myservo.write(pos);
+    delay(5);
+  }
+}
+
+
+-----------------------------------------------------
+11. IR SENSOR - OBSTACLE DETECTION
+Wiring: IR VCC/GND/OUT = 5V/GND/pin 8 | LED (1k) -> pin 12
+-----------------------------------------------------
+void setup() {
+  pinMode(8, INPUT);
+  pinMode(12, OUTPUT);
+  Serial.begin(9600);
+}
+void loop() {
+  if (digitalRead(8) == LOW) {          // LOW = obstacle
+    digitalWrite(12, HIGH);
+    Serial.println("Obstacle detected");
+  } else {
+    digitalWrite(12, LOW);
+    Serial.println("No obstacle");
+  }
+  delay(200);
+}
+
+
+-----------------------------------------------------
+12. PIR SENSOR - MOTION DETECTION
+Wiring: PIR VCC/GND/OUT = 5V/GND/pin 2 | optional LED pin 13
+-----------------------------------------------------
+int state = LOW;
+
+void setup() {
+  pinMode(2, INPUT);
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+  delay(30000);                         // warm-up 10-60 s
+}
+void loop() {
+  int val = digitalRead(2);
+  if (val == HIGH) {
+    digitalWrite(13, HIGH);
+    if (state == LOW) {
+      Serial.println("Motion detected!");
+      state = HIGH;
+    }
+  } else {
+    digitalWrite(13, LOW);
+    if (state == HIGH) {
+      Serial.println("Motion stopped!");
+      state = LOW;
+    }
+  }
+}
+
+
+-----------------------------------------------------
+13. READ POTENTIOMETER ON SERIAL MONITOR
+Wiring: Pot left 5V, middle A0, right GND
+-----------------------------------------------------
+void setup() {
+  Serial.begin(9600);
+}
+void loop() {
+  int value = analogRead(A0);
+  Serial.print("Potentiometer value: ");
+  Serial.println(value);
+  delay(500);
+}
+
+
+=====================================================
+RASPBERRY PI (run: python3 filename.py | create: nano filename.py)
+=====================================================
+
+
+-----------------------------------------------------
+14. BLINK LED (Python, RPi.GPIO)
+Wiring: Physical pin 40 (GPIO21) -> 330 ohm -> LED anode
+        LED cathode -> GND (pin 39)
+-----------------------------------------------------
+import RPi.GPIO as GPIO
+import time
+
+GPIO.setmode(GPIO.BOARD)        # physical pin numbers
+GPIO.setup(40, GPIO.OUT)
+
+while True:
+    GPIO.output(40, 1)
+    time.sleep(1)
+    GPIO.output(40, 0)
+    time.sleep(1)
+
+
+-----------------------------------------------------
+15. ODD / EVEN LEDs, 1 TO 10 (gpiozero)
+Wiring: Red LED GPIO17 (pin 11), Green LED GPIO27 (pin 13)
+        330 ohm each, cathodes to GND
+-----------------------------------------------------
+from gpiozero import LED
+from time import sleep
+
+red = LED(17)                   # BCM numbering
+green = LED(27)
+
+for n in range(1, 11):
+    print("Number:", n)
+    if n % 2 != 0:              # odd
+        red.on()
+        green.off()
+    else:                       # even
+        green.on()
+        red.off()
+    sleep(1)
+
+red.off()
+green.off()
+print("Program completed")
+
+
+-----------------------------------------------------
+16. FADE LED USING PWM (gpiozero)
+Wiring: GPIO18 (physical pin 12) -> 330 ohm -> LED anode, cathode -> GND
+-----------------------------------------------------
+from gpiozero import PWMLED
+from time import sleep
+
+led = PWMLED(18)
+
+try:
+    while True:
+        led.pulse(fade_in_time=2, fade_out_time=2)
+        sleep(4)
+except KeyboardInterrupt:
+    led.off()
+    print("Program stopped")
+finally:
+    led.close()
+
+
+-----------------------------------------------------
+17. ULTRASONIC DISTANCE (HC-SR04)
+Wiring: VCC 5V | GND GND | TRIG GPIO4
+        ECHO -> GPIO18 THROUGH 1k/2k VOLTAGE DIVIDER (5V -> 3.3V)
+-----------------------------------------------------
+import RPi.GPIO as GPIO
+import time
+
+GPIO.setmode(GPIO.BCM)
+TRIG = 4
+ECHO = 18
+GPIO.setup(TRIG, GPIO.OUT)
+GPIO.setup(ECHO, GPIO.IN)
+
+try:
+    GPIO.output(TRIG, False)
+    time.sleep(0.5)                     # settle
+
+    GPIO.output(TRIG, True)             # 10 us trigger pulse
+    time.sleep(0.00001)
+    GPIO.output(TRIG, False)
+
+    while GPIO.input(ECHO) == 0:
+        start = time.time()
+    while GPIO.input(ECHO) == 1:
+        end = time.time()
+
+    distance = (end - start) / 0.000058         # cm
+    print('Distance: {:.1f} centimeters'.format(distance))
+finally:
+    GPIO.cleanup()
+
+
+=====================================================
+QUICK REMINDERS
+=====================================================
+- PWM pins on Uno: 3, 5, 6, 9, 10, 11
+- analogRead = 0-1023 | analogWrite = 0-255
+- map(val, 0, 1023, 0, 255)  or  map(val, 0, 1023, 0, 180) for servo
+- Serial.begin(9600) -> Serial Monitor must also be 9600 baud
+- Button with 10k pull-down: pin reads LOW when not pressed
+- GPIO.BOARD = physical pin numbers | GPIO.BCM = chip GPIO numbers
+- GPIO.cleanup() resets pins at the end
+- Distance (cm) = echo time / 0.000058
+- PIR needs 10-60 s warm-up | IR sensor output is LOW on obstacle
